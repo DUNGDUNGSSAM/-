@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>배달의 민족 주문 도전하기!</title>
+    <style>
+        body {
+            font-family: 'Malgun Gothic', sans-serif;
+            background-color: #f0fcfc;
+            margin: 0;
+            padding: 20px;
+            color: #333;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            padding: 20px;
+            border: 3px solid #2ac1bc;
+        }
+        h1 {
+            text-align: center;
+            color: #2ac1bc;
+            font-size: 24px;
+            margin-bottom: 20px;
+        }
+        .progress-bar {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+            background: #eee;
+            border-radius: 10px;
+            padding: 5px;
+        }
+        .step-dot {
+            flex: 1;
+            text-align: center;
+            padding: 8px 0;
+            font-size: 14px;
+            font-weight: bold;
+            color: #aaa;
+            border-radius: 8px;
+        }
+        .step-dot.active {
+            background-color: #2ac1bc;
+            color: white;
+        }
+        .screen {
+            border: 2px solid #ddd;
+            border-radius: 15px;
+            padding: 15px;
+            min-height: 350px;
+            background-color: #fafafa;
+            position: relative;
+        }
+        .hidden {
+            display: none;
+        }
+        .btn {
+            background-color: #2ac1bc;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 10px;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 15px;
+            box-shadow: 0 3px 0 #1f9490;
+        }
+        .btn:active {
+            margin-top: 18px;
+            box-shadow: none;
+        }
+        input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            font-size: 16px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            box-sizing: border-box;
+            margin-top: 10px;
+        }
+        .menu-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            background: white;
+            border: 2px solid #eee;
+            border-radius: 10px;
+            margin-top: 15px;
+            cursor: pointer;
+        }
+        .menu-item.selected {
+            border-color: #2ac1bc;
+            background-color: #e6f9f8;
+        }
+        .menu-img {
+            width: 70px;
+            height: 70px;
+            border-radius: 8px;
+            margin-right: 15px;
+            object-fit: cover;
+            border: 1px solid #ddd;
+        }
+        .menu-info {
+            flex: 1;
+        }
+        .price {
+            font-weight: bold;
+            color: #ff5c5c;
+        }
+        .feedback {
+            margin-top: 15px;
+            padding: 12px;
+            border-radius: 8px;
+            font-weight: bold;
+            text-align: center;
+            font-size: 15px;
+            display: none;
+        }
+        .feedback.success {
+            background-color: #e6f9f8;
+            color: #1f9490;
+            display: block;
+        }
+        .feedback.error {
+            background-color: #ffeef0;
+            color: #ff5c5c;
+            display: block;
+        }
+        .hint-box {
+            background-color: #fff9e6;
+            border-left: 5px solid #ffcc00;
+            padding: 10px;
+            margin-bottom: 15px;
+            font-size: 14px;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>📱 배민으로 맛있는 음료 주문하기</h1>
+
+    <!-- 상단 진행 바 -->
+    <div class="progress-bar">
+        <div class="step-dot active" id="dot1">1. 주소 입력</div>
+        <div class="step-dot" id="dot2">2. 가게 선택</div>
+        <div class="step-dot" id="dot3">3. 메뉴 선택</div>
+        <div class="step-dot" id="dot4">4. 결제하기</div>
+    </div>
+
+    <!-- 미션 안내 박스 -->
+    <div class="hint-box" id="hintBox">
+        <strong>💡 오늘의 미션:</strong> 우리 학교 주소를 입력하고, [메가커피]에서 [오레오 프라페]를 찾아 결제까지 완료해 봅시다!
+    </div>
+
+    <!-- STEP 1: 주소 입력 -->
+    <div id="step1" class="screen">
+        <h3>📍 1단계: 배달받을 주소를 입력하세요.</h3>
+        <p>우리 학교 주소인 <strong>"행복초등학교"</strong>를 아래에 똑같이 입력해 주세요.</p>
+        <input type="text" id="addressInput" placeholder="여기에 주소를 입력하세요" autofocus>
+        <div id="fb1" class="feedback"></div>
+        <button class="btn" onclick="checkAddress()">주소 설정 완료하기</button>
+    </div>
+
+    <!-- STEP 2: 가게 검색 및 선택 -->
+    <div id="step2" class="screen hidden">
+        <h3>🔍 2단계: 음료를 살 가게를 선택하세요.</h3>
+        <p>아래에서 <strong>"메가커피"</strong> 브랜드를 찾아서 눌러주세요.</p>
+        
+        <div class="menu-item" onclick="selectStore('빽다방')">
+            <img src="paik_logo.png" alt="빽다방" class="menu-img" onerror="this.src='https://placehold.co/70?text=Paik'">
+            <div class="menu-info">
+                <strong>빽다방 행복점</strong><br>
+                <span class="price">최소주문 8,000원</span>
+            </div>
+        </div>
+        
+        <div class="menu-item" id="megaStore" onclick="selectStore('메가커피')">
+            <img src="mega_logo.png" alt="메가커피" class="menu-img" onerror="this.src='https://placehold.co/70?text=Mega'">
+            <div class="menu-info">
+                <strong>메가커피 행복초교점</strong><br>
+                <span class="price">최소주문 5,000원</span>
+            </div>
+        </div>
+
+        <div id="fb2" class="feedback"></div>
+        <button class="btn" onclick="goStep3()">가게 입장하기</button>
+    </div>
+
+    <!-- STEP 3: 메뉴 선택 -->
+    <div id="step3" class="screen hidden">
+        <h3>🥤 3단계: 원하는 메뉴를 장바구니에 담으세요.</h3>
+        <p>오늘의 주인공! <strong>"오레오 프라페"</strong>를 찾아서 정확하게 선택해 주세요.</p>
+
+        <div class="menu-item" onclick="selectMenu('아이스 아메리카노', 2000)">
+            <img src="americano.png" alt="아메리카노" class="menu-img" onerror="this.src='https://placehold.co/70?text=Coffee'">
+            <div class="menu-info">
+                <strong>아이스 아메리카노</strong><br>
+                <span class="price">2,000원</span>
+            </div>
+        </div>
+
+        <div class="menu-item" id="oreoMenu" onclick="selectMenu('오레오 프라페', 4400)">
+            <img src="oreo_frappe.png" alt="오레오 프라페" class="menu-img" onerror="this.src='https://placehold.co/70?text=Oreo'">
+            <div class="menu-info">
+                <strong>오레오 프라페 (추천🌟)</strong><br>
+                <span class="price">4,400원</span>
+            </div>
+        </div>
+
+        <div class="menu-item" onclick="selectMenu('딸기 라떼', 3700)">
+            <img src="strawberry_latte.png" alt="딸기 라떼" class="menu-img" onerror="this.src='https://placehold.co/70?text=Strawberry'">
+            <div class="menu-info">
+                <strong>딸기 라떼</strong><br>
+                <span class="price">3,700원</span>
+            </div>
+        </div>
+
+        <div id="fb3" class="feedback"></div>
+        <button class="btn" onclick="goStep4()">장바구니 담고 주문하기</button>
+    </div>
+
+    <!-- STEP 4: 결제하기 -->
+    <div id="step4" class="screen hidden">
+        <h3>💳 4단계: 최종 금액을 확인하고 결제해요.</h3>
+        <p>선택한 메뉴: <strong>오레오 프라페 1개</strong></p>
+        <div style="text-align: center; margin: 15px 0;">
+            <img src="oreo_frappe.png" alt="오레오 프라페" style="width: 120px; height: 120px; border-radius: 10px; object-fit: cover;" onerror="this.src='https://placehold.co/120?text=Oreo'">
+        </div>
+        <p>배달팁: <strong>2,000원</strong></p>
+        <hr>
+        <p style="font-size: 18px;">💵 총 결제 금액: <span class="price" id="totalPrice">6,400원</span></p>
+        <p style="font-size: 13px; color: #666;">(메뉴 4,400원 × 1개 + 배달팁 2,000원 = 6,400원)</p>
+        
+        <div id="fb4" class="feedback"></div>
+        <button class="btn" style="background-color: #ff5c5c; box-shadow: 0 3px 0 #cc4949;" onclick="finishOrder()">6,400원 결제하기</button>
+    </div>
+</div>
+
+<script>
+    let selectedStore = "";
+    let selectedMenu = "";
+
+    function checkAddress() {
+        const input = document.getElementById('addressInput').value.trim();
+        const fb = document.getElementById('fb1');
+        
+        if(input.includes("행복초등학교") || input.includes("행복초")) {
+            fb.className = "feedback success";
+            fb.innerText = "⭕ 멋져요! 주소가 올바르게 입력되었습니다. 다음 단계로 이동합니다.";
+            
+            setTimeout(() => {
+                document.getElementById('step1').classList.add('hidden');
+                document.getElementById('step2').classList.remove('hidden');
+                document.getElementById('dot1').classList.remove('active');
+                document.getElementById('dot2').classList.add('active');
+                document.getElementById('hintBox').innerHTML = "<strong>💡 오늘의 미션:</strong> 이제 노란색 간판의 <strong>[메가커피]</strong>를 찾아서 눌러보세요.";
+            }, 1500);
+        } else {
+            fb.className = "feedback error";
+            fb.innerText = "❌ 글자를 다시 확인해 주세요. '행복초등학교'라고 입력해야 배달이 올 수 있어요.";
+        }
+    }
+
+    function selectStore(storeName) {
+        selectedStore = storeName;
+        const mega = document.getElementById('megaStore');
+        const fb = document.getElementById('fb2');
+        
+        document.querySelectorAll('#step2 .menu-item').forEach(item => item.classList.remove('selected'));
+        
+        if(storeName === '메가커피') {
+            mega.classList.add('selected');
+            fb.className = "feedback success";
+            fb.innerText = "⭕ 잘 찾았습니다! 메가커피를 선택하셨습니다. 아래 버튼을 눌러 입장하세요.";
+        } else {
+            fb.className = "feedback error";
+            fb.innerText = "❌ 여기는 다른 가게예요. 우리는 '메가커피'에서 사기로 약속했어요.";
+        }
+    }
+
+    function goStep3() {
+        const fb = document.getElementById('fb2');
+        if(selectedStore === '메가커피') {
+            document.getElementById('step2').classList.add('hidden');
+            document.getElementById('step3').classList.remove('hidden');
+            document.getElementById('dot2').classList.remove('active');
+            document.getElementById('dot3').classList.add('active');
+            document.getElementById('hintBox').innerHTML = "<strong>💡 오늘의 미션:</strong> 달콤하고 시원한 <strong>[오레오 프라페]</strong>를 찾아 선택하세요.";
+        } else {
+            fb.className = "feedback error";
+            fb.innerText = "⚠️ 메가커피를 먼저 선택해야 넘어갈 수 있습니다.";
+        }
+    }
+
+    function selectMenu(menuName, price) {
+        selectedMenu = menuName;
+        const oreo = document.getElementById('oreoMenu');
+        const fb = document.getElementById('fb3');
+
+        document.querySelectorAll('#step3 .menu-item').forEach(item => item.classList.remove('selected'));
+
+        if(menuName === '오레오 프라페') {
+            oreo.classList.add('selected');
+            fb.className = "feedback success";
+            fb.innerText = "⭕ 완벽해요! 오레오 프라페를 정확히 찾았습니다. 장바구니에 담아봅시다.";
+        } else {
+            fb.className = "feedback error";
+            fb.innerText = "❌ 이 메뉴도 맛있겠지만, 오늘의 미션은 '오레오 프라페'를 고르는 것입니다.";
+        }
+    }
+
+    function goStep4() {
+        const fb = document.getElementById('fb3');
+        if(selectedMenu === '오레오 프라페') {
+            document.getElementById('step3').classList.add('hidden');
+            document.getElementById('step4').classList.remove('hidden');
+            document.getElementById('dot3').classList.remove('active');
+            document.getElementById('dot4').classList.add('active');
+            document.getElementById('hintBox').innerHTML = "<strong>💡 오늘의 미션:</strong> 마지막 단계! 금액을 확인하고 빨간색 결제 버튼을 누르세요.";
+        } else {
+            fb.className = "feedback error";
+            fb.innerText = "⚠️ 오레오 프라페를 먼저 선택해야 담을 수 있습니다.";
+        }
+    }
+
+    function finishOrder() {
+        const fb = document.getElementById('fb4');
+        fb.className = "feedback success";
+        fb.style.fontSize = "18px";
+        fb.innerHTML = "🎉 축하합니다! 주문 전과정이 성공적으로 끝났습니다!<br>선생님께 태블릿을 보여주고 칭찬 스티커를 받으세요! 👍";
+        document.getElementById('hintBox').innerHTML = "<strong>🏆 미션 성공:</strong> 혼자서 배달 앱으로 음료 주문하기를 완벽하게 해냈습니다!";
+    }
+</script>
+
+</body>
+</html>
